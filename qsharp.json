@@ -1,0 +1,7 @@
+{
+  "author": "Pourya Bagheri",
+  "license": "MIT",
+  "lints": [
+    { "lint": "needlessParens", "level": "allow" }
+  ]
+}
