@@ -17,7 +17,6 @@
 ///   toy-model of space-time (Pastawski, Yoshida, Harlow, Preskill 2015).
 namespace Hologram.Code {
     import Std.Arrays.*;
-    import Std.Convert.*;
 
     /// Number of physical qubits in one memory block.
     function BlockSize() : Int { 5 }
@@ -133,21 +132,18 @@ namespace Hologram.Code {
         let n = BlockSize();
         let k = Length(erased);
         let paulis = [PauliI, PauliX, PauliY, PauliZ];
-        mutable result = Repeated(PauliI, n);
-        mutable found = false;
+
         for code in 0..(1 <<< (2 * k)) - 1 {
-            if not found {
-                mutable candidate = Repeated(PauliI, n);
-                for j in 0..k - 1 {
-                    set candidate w/= erased[j] <- paulis[(code >>> (2 * j)) &&& 3];
-                }
-                if SyndromeOf(candidate) == syndrome {
-                    set result = candidate;
-                    set found = true;
-                }
+            mutable candidate = Repeated(PauliI, n);
+            for j in 0..k - 1 {
+                set candidate w/= erased[j] <- paulis[(code >>> (2 * j)) &&& 3];
+            }
+            if SyndromeOf(candidate) == syndrome {
+                return candidate;
             }
         }
-        result
+
+        Repeated(PauliI, n)
     }
 
     /// Renders a Pauli string like "XZZXI".
@@ -186,7 +182,7 @@ namespace Hologram.Code {
     }
 
     /// Applies a Pauli string.
-    operation ApplyPauliString(p : Pauli[], block : Qubit[]) : Unit {
+    operation ApplyPauliString(p : Pauli[], block : Qubit[]) : Unit is Adj + Ctl {
         for i in IndexRange(p) {
             if p[i] == PauliX { X(block[i]); }
             elif p[i] == PauliY { Y(block[i]); }
